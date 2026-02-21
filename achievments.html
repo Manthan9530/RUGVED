@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+
+    <title> Achievments </title>
+
+    <link rel="icon" type="image/png" href="RUGVED.png">
+
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#54cf17",
+                        "header-accent": "#298FA3",
+                        "background-light": "#f6f8f6",
+                        "background-dark": "#0a0c10",
+                        "panel-dark": "#162111",
+                    },
+                    fontFamily: {
+                        "display": ["Public Sans", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+
+    <style>
+        .constellation-bg {
+            background-image: radial-gradient(circle, #304724 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+
+        .line-connection {
+            stroke: #446534;
+            stroke-width: 1;
+            opacity: 0.4;
+        }
+
+        .node-pulse {
+            box-shadow: 0 0 0 0 rgba(84, 207, 23, 0.4);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(84, 207, 23, 0.4);
+            }
+            70% {
+                box-shadow: 0 0 0 10px rgba(84, 207, 23, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(84, 207, 23, 0);
+            }
+        }
+
+        
+
+    </style>
+</head>
+
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-800 dark:text-slate-200 transition-colors duration-300">
+    <div class="relative flex min-h-screen w-full flex-col">
+
+        <!-- Header / TopNavBar -->
+        <nav class="sticky top-0 z-50 w-full border-b border-border-dark bg-background-dark/95 backdrop-blur-sm">
+        <div class="mx-auto flex max-w-[1200px] items-center justify-between px-6 py-4">
+
+            <div class="flex items-center gap-3">
+                <img
+                    src="RUGVED.png"
+                    alt="RUGVED Defence Robotics Logo"
+                    class="w-8 h-8 object-contain"
+                />
+                <h2 class="text-xl font-bold tracking-tighter uppercase">
+                    R.U.G.V.E.D.
+                </h2>
+            </div>
+
+            <!-- Mobile Hamburger -->
+            <button
+            id="menuBtn"
+            class="md:hidden text-white focus:outline-none"
+            aria-label="Open menu"
+            >
+            <span 
+                id="menuIcon"
+                class="material-symbols-outlined text-3xl">
+                menu
+            </span>
+            </button>
+
+            <div id="navLinks" class="relative hidden md:flex items-center gap-10">
+
+                <a href="index.html" class="text-xs font-semibold uppercase tracking-widest hover:text-primary transition-colors">
+                    Home
+                </a>
+                <a href="#about" class="text-xs font-semibold uppercase tracking-widest hover:text-primary transition-colors">
+                    About
+                </a>
+                <a href="#projects" class="text-xs font-semibold uppercase tracking-widest hover:text-primary transition-colors">
+                    Projects
+                </a>
+                <a href="subsystems.html" class="text-xs font-semibold uppercase tracking-widest hover:text-primary transition-colors">
+                    Subsystems and Team
+                </a>
+                <a href="achievments.html" class="text-xs font-semibold uppercase tracking-widest hover:text-header-accent transition-colors">
+                    Achievments
+                </a>
+                <a href="#contact" class="text-xs font-semibold uppercase tracking-widest hover:text-primary transition-colors">
+                    Contact Us
+                </a>
+
+                </button>
+
+                <div id="navIndicator"
+                    class="absolute bottom-[-6px] h-[2px] bg-header-accent transition-all duration-300">
+                </div>
+
+            </div>
+
+        </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+        <div
+        id="mobileMenu"
+        class="md:hidden fixed inset-0 bg-background-dark z-40 hidden"
+        >
+        <div class="flex flex-col p-6 gap-6">
+
+            <!-- Close button -->
+            <button
+                id="closeMenu"
+                    class="self-end text-white focus:outline-none"
+                    aria-label="Close menu"
+                >
+                    <span class="material-symbols-outlined text-4xl">
+                        close
+                    </span>
+            </button>
+
+            <!-- Links -->
+            <a href="index.html" class="text-lg font-bold uppercase tracking-widest">
+            Home
+            </a>
+            <a href="index.html#about" class="text-lg font-bold uppercase tracking-widest">
+            About
+            </a>
+            <a href="index.html#projects" class="text-lg font-bold uppercase tracking-widest">
+            Projects
+            </a>
+            <a href="subsystems.html" class="text-lg font-bold uppercase tracking-widest">
+            Subsystems & Team
+            </a>
+            <a href="achievments.html" class="text-lg font-bold uppercase tracking-widest">
+            Achievements
+            </a>
+            <a href="index.html#contact" class="text-lg font-bold uppercase tracking-widest">
+            Contact Us
+            </a>
+
+        </div>
+        </div>
+
+        <main class="relative flex flex-1 overflow-hidden">
+
+            <!-- Constellation Canvas Area -->
+            <div class="relative flex-1 constellation-bg bg-background-light dark:bg-background-dark overflow-hidden">
+
+                <!-- Navigation Breadcrumbs Overlay -->
+                <div class="absolute left-8 top-8 z-10">
+                    <div class="flex items-center gap-2 rounded-lg bg-white/5 p-2 px-3 backdrop-blur-sm border border-white/10">
+                        <span class="text-xs font-bold uppercase tracking-tighter text-primary">Achievements Constellation</span>
+                    </div>
+                </div>
+
+                <!-- Constellation SVG Layer -->
+                <svg id="constellationLines" class="absolute inset-0 h-full w-full" xmlns="http://www.w3.org/2000/svg">
+                    
+                </svg>
+
+                <!-- Secondary Nodes -->
+
+                <div id="node-manthan" class="absolute achievement-node group cursor-pointer -translate-x-1/2 -translate-y-1/2"
+                style="left:70%; top:80%;"
+                data-title="Manthan"
+                data-year="Unknown"
+                data-result="Finalist"
+                data-organizer="—"
+                data-category="Innovation"
+                data-mode="—">
+                <div class="h-4 w-4 rounded-full bg-slate-600 border-2 border-white dark:border-background-dark"></div>
+                <div class="absolute left-7 top-1/2 -translate-y-1/2 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity">
+                <p class="text-xs font-semibold text-white">Manthan</p>
+                </div>
+                </div>
+
+                <div id="node-cdac" class="absolute achievement-node group cursor-pointer -translate-x-1/2 -translate-y-1/2"
+                style="left:65%; top:72%;"
+                data-title="CDAC Grand Challenge"
+                data-year="Unknown"
+                data-result="Finalist"
+                data-organizer="CDAC"
+                data-category="Technology"
+                data-mode="—">
+                <div class="h-4 w-4 rounded-full bg-slate-600 border-2 border-white dark:border-background-dark"></div>
+                <div class="absolute left-7 top-1/2 -translate-y-1/2 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity">
+                <p class="text-xs font-semibold text-white">CDAC Grand Challenge</p>
+                </div>
+                </div>
+
+                <div id="node-iisf" class="absolute achievement-node group cursor-pointer -translate-x-1/2 -translate-y-1/2"
+                style="left:60%; top:85%;"
+                data-title="IISF Swastha Bharat"
+                data-year="Unknown"
+                data-result="3rd Place"
+                data-organizer="IISF"
+                data-category="Health Innovation"
+                data-mode="Offline">
+                <div class="h-5 w-5 rounded-full bg-slate-400 border-2 border-white dark:border-background-dark"></div>
+                <div class="absolute left-7 top-1/2 -translate-y-1/2 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity">
+                <p class="text-xs font-semibold text-white">IISF Swastha Bharat</p>
+                </div>
+                </div>
+
+
+                <div id="node-tata" class="absolute achievement-node group cursor-pointer -translate-x-1/2 -translate-y-1/2"
+                style="left:15%; top:70%;"
+                data-title="TATA Maker-thon"
+                data-year="2018"
+                data-result="1st Place"
+                data-organizer="TATA"
+                data-category="Maker Event"
+                data-mode="Offline">
+                <div class="h-6 w-6 rounded-full bg-primary border-2 border-white dark:border-background-dark"></div>
+                <div class="absolute left-7 top-1/2 -translate-y-1/2 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity">
+                <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400">2018</p>
+                <p class="text-xs font-semibold text-white">TATA Maker-thon</p>
+                </div>
+                </div>
+
+                <div id="node-igvc" class="absolute achievement-node group cursor-pointer -translate-x-1/2 -translate-y-1/2"
+                style="left:20%; top:78%;"
+                data-title="IGVC Design Challenge"
+                data-year="2018"
+                data-result="8th Place"
+                data-organizer="IGVC"
+                data-category="Design Challenge"
+                data-mode="International">
+                <div class="h-4 w-4 rounded-full bg-slate-500 border-2 border-white dark:border-background-dark"></div>
+                <div class="absolute left-7 top-1/2 -translate-y-1/2 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity">
+                <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400">2018</p>
+                <p class="text-xs font-semibold text-white">IGVC Design Challenge</p>
+                </div>
+                </div>
+
+                <div id="node-eyrc" class="absolute achievement-node group cursor-pointer -translate-x-1/2 -translate-y-1/2"
+                style="left:30%; top:45%;"
+                data-title="E-Yantra EYRC"
+                data-year="2019"
+                data-result="Finalist"
+                data-organizer="IIT Bombay"
+                data-category="Robotics"
+                data-mode="Offline">
+                <div class="h-4 w-4 rounded-full bg-slate-500 border-2 border-white dark:border-background-dark"></div>
+                <div class="absolute left-7 top-1/2 -translate-y-1/2 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity">
+                <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400">2019</p>
+                <p class="text-xs font-semibold text-white">EYRC</p>
+                </div>
+                </div>
+
+                <div id="node-covideate" class="absolute achievement-node group cursor-pointer -translate-x-1/2 -translate-y-1/2"
+                style="left:52%; top:45%;"
+                data-title="Covideate"
+                data-year="2020"
+                data-result="1st Place"
+                data-organizer="IIT Bombay Techfest"
+                data-category="Hackathon"
+                data-mode="Offline">
+                <div class="h-6 w-6 rounded-full bg-primary border-2 border-white dark:border-background-dark"></div>
+                <div class="absolute left-7 top-1/2 -translate-y-1/2 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity">
+                <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400">2020</p>
+                <p class="text-xs font-semibold text-white">Covideate</p>
+                </div>
+                </div>
+
+                <div id="node-defhacks" class="absolute achievement-node group cursor-pointer -translate-x-1/2 -translate-y-1/2"
+                style="left:48%; top:32%;"
+                data-title="Def Hacks Global 2.0"
+                data-year="2020"
+                data-result="1st Place"
+                data-organizer="Major League Hacking"
+                data-category="International Hackathon"
+                data-mode="Online">
+                <div class="h-6 w-6 rounded-full bg-primary border-2 border-white dark:border-background-dark"></div>
+                <div class="absolute left-7 top-1/2 -translate-y-1/2 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity">
+                <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400">2020</p>
+                <p class="text-xs font-semibold text-white">Def Hacks Global</p>
+                </div>
+                </div>
+
+                <div id="node-gme" class="absolute achievement-node group cursor-pointer -translate-x-1/2 -translate-y-1/2"
+                style="left:60%; top:40%;"
+                data-title="GME Ford Hackathon"
+                data-year="2020"
+                data-result="2nd Place"
+                data-organizer="Ford"
+                data-category="Hackathon"
+                data-mode="Offline">
+                <div class="h-5 w-5 rounded-full bg-slate-400 border-2 border-white dark:border-background-dark"></div>
+                <div class="absolute left-7 top-1/2 -translate-y-1/2 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity">
+                <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400">2020</p>
+                <p class="text-xs font-semibold text-white">GME Ford</p>
+                </div>
+                </div>
+
+                <div id="node-manipal" class="absolute achievement-node group cursor-pointer -translate-x-1/2 -translate-y-1/2"
+                style="left:55%; top:60%;"
+                data-title="Manipal Hackathon"
+                data-year="2020"
+                data-result="Finalist"
+                data-organizer="Manipal"
+                data-category="Hackathon"
+                data-mode="Offline">
+                <div class="h-4 w-4 rounded-full bg-slate-500 border-2 border-white dark:border-background-dark"></div>
+                <div class="absolute left-7 top-1/2 -translate-y-1/2 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity">
+                    <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400">2020</p>
+                    <p class="text-xs font-semibold text-white">Manipal Hackathon</p>
+                </div>
+                </div>
+
+                <div id="node-covidchallenge" class="absolute achievement-node group cursor-pointer -translate-x-1/2 -translate-y-1/2"
+                style="left:45%; top:58%;"
+                data-title="Manipal Covid Challenge"
+                data-year="2020"
+                data-result="Finalist"
+                data-organizer="Manipal"
+                data-category="Wearable Tech"
+                data-mode="Offline">
+                <div class="h-4 w-4 rounded-full bg-slate-500 border-2 border-white dark:border-background-dark"></div>
+                <div class="absolute left-7 top-1/2 -translate-y-1/2 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity">
+                    <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400">2020</p>
+                    <p class="text-xs font-semibold text-white">Manipal Covid Challenge</p>
+                </div>
+                </div>
+
+                <div id="node-pragyaan" class="absolute achievement-node group cursor-pointer -translate-x-1/2 -translate-y-1/2"
+                style="left:75%; top:30%;"
+                data-title="Pragyaan Fusion Hackathon"
+                data-year="2021"
+                data-result="1st Place"
+                data-organizer="NIT Trichy"
+                data-category="Mechanical & Electrical"
+                data-mode="Offline">
+                <div class="h-6 w-6 rounded-full bg-primary border-2 border-white dark:border-background-dark"></div>
+                <div class="absolute left-7 top-1/2 -translate-y-1/2 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity">
+                <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400">2021</p>
+                <p class="text-xs font-semibold text-white">Pragyaan Fusion</p>
+                </div>
+                </div>
+
+                <div id="node-sih" class="absolute achievement-node group cursor-pointer -translate-x-1/2 -translate-y-1/2"
+                style="left:90%; top:55%;"
+                data-title="Smart India Hackathon"
+                data-year="2022"
+                data-result="Finalist"
+                data-organizer="SIH"
+                data-category="National Hackathon"
+                data-mode="Hybrid">
+                <div class="h-4 w-4 rounded-full bg-slate-500 border-2 border-white dark:border-background-dark"></div>
+                <div class="absolute left-7 top-1/2 -translate-y-1/2 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity">
+                <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400">2022</p>
+                <p class="text-xs font-semibold text-white">Smart India Hackathon</p>
+                </div>
+                </div>
+
+                <div id="node-medtech" class="absolute achievement-node group cursor-pointer -translate-x-1/2 -translate-y-1/2"
+                style="left:85%; top:65%;"
+                data-title="MedTech Hackathon"
+                data-year="2022"
+                data-result="Finalist"
+                data-organizer="MAHE-GOK"
+                data-category="Bioincubator"
+                data-mode="Offline">
+                <div class="h-4 w-4 rounded-full bg-slate-500 border-2 border-white dark:border-background-dark"></div>
+                <div class="absolute left-7 top-1/2 -translate-y-1/2 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity">
+                <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400">2022</p>
+                <p class="text-xs font-semibold text-white">MedTech Hackathon</p>
+                </div>
+                </div>
+
+            </div>
+
+            <!-- Right Info Panel -->
+            <aside class="hidden lg:block w-[400px] border-l border-white/10 bg-slate-100 dark:bg-panel-dark backdrop-blur-md p-0 overflow-y-auto flex flex-col">
+                <div class="p-8 border-b border-white/5">
+                    <div class="flex items-center gap-2 mb-4">
+                        <span class="inline-block h-2 w-2 rounded-full bg-primary"></span>
+                        <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-primary">Selected Achievement</span>
+                    </div>
+
+                    <h1 id="panelTitle" class="text-2xl font-bold leading-tight text-slate-900 dark:text-white mb-1">
+                        Select an Achievement
+                    </h1>
+
+                    <div class="flex items-center gap-3 text-sm opacity-60">
+                        <span id="panelYear" class="font-medium">Year: —</span>
+                        <span class="h-1 w-1 rounded-full bg-slate-500"></span>
+                        <span id="panelResult" class="font-medium">Result: —</span>
+                    </div>
+                </div>
+
+                <div class="p-8 space-y-6">
+
+                    <div>
+                        <p class="text-[10px] uppercase tracking-widest text-slate-500 mb-1">
+                            Organizer
+                        </p>
+                        <p id="panelOrganizer" class="text-sm font-semibold">—</p>
+                    </div>
+
+                    <div>
+                        <p class="text-[10px] uppercase tracking-widest text-slate-500 mb-1">
+                            Category
+                        </p>
+                        <p id="panelCategory" class="text-sm font-semibold">—</p>
+                    </div>
+
+                    <div>
+                        <p class="text-[10px] uppercase tracking-widest text-slate-500 mb-1">
+                            Mode
+                        </p>
+                        <p id="panelMode" class="text-sm font-semibold">—</p>
+                    </div>
+
+                    <div>
+                        <p class="text-[10px] uppercase tracking-widest text-slate-500 mb-1">
+                            Status
+                        </p>
+                        <p class="text-sm font-semibold text-primary">Completed</p>
+                    </div>
+
+                </div>
+
+            </aside>
+        </main>
+    </div>
+
+    <footer class="border-t border-border-dark py-10">
+        <div class="mx-auto max-w-[1200px] px-6 flex flex-col md:flex-row justify-between items-center gap-6">
+            <a href="index.html">
+                <div class="flex items-center gap-2 grayscale">
+                    <img
+                        src="logo.png"
+                        alt="RUGVED Defence Robotics Logo"
+                        class="w-10 h-10 object-contain"
+                    />
+
+                    <span class="text-sm font-bold uppercase tracking-tighter">
+                        R.U.G.V.E.D.
+                    </span>
+                </div>
+            </a>
+
+            <p class="text-[10px] font-mono text-slate-500 uppercase">
+                © 2026 R.U.G.V.E.D. Defence Robotics. Built for the mission.
+            </p>
+
+            <div class="flex gap-6">
+
+                <!-- Instagram -->
+                <a
+                    href="https://www.instagram.com/rugved_systems?igsh=MWo4ZHVyY2ZvZm4w"
+                    target="_blank"
+                    aria-label="Instagram"
+                    class="text-slate-500 hover:text-primary transition-colors"
+                >
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+                        fill="currentColor" class="w-5 h-5">
+                        <path d="M7 2C4.239 2 2 4.239 2 7v10c0 2.761 2.239 5 5 5h10c2.761 0 5-2.239 5-5V7c0-2.761-2.239-5-5-5H7zm10 2c1.654 0 3 1.346 3 3v10c0 1.654-1.346 3-3 3H7c-1.654 0-3-1.346-3-3V7c0-1.654 1.346-3 3-3h10zm-5 3a5 5 0 100 10 5 5 0 000-10zm0 2a3 3 0 110 6 3 3 0 010-6zm4.5-.9a1.1 1.1 0 11-2.2 0 1.1 1.1 0 012.2 0z"/>
+                    </svg>
+                </a>
+                
+                <!-- LinkedIn -->
+                <a
+                    href="https://www.linkedin.com/company/rugved-systems/"
+                    target="_blank"
+                    aria-label="LinkedIn"
+                    class="text-slate-500 hover:text-primary transition-colors"
+                >
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+                        fill="currentColor" class="w-5 h-5">
+                        <path d="M4.98 3.5a2.48 2.48 0 11-.01 4.96 2.48 2.48 0 01.01-4.96zM3 8.98h3.96V21H3V8.98zM9.5 8.98h3.8v1.64h.05c.53-1 1.82-2.05 3.75-2.05 4.01 0 4.75 2.64 4.75 6.08V21h-3.96v-5.39c0-1.29-.03-2.95-1.8-2.95-1.8 0-2.08 1.4-2.08 2.85V21H9.5V8.98z"/>
+                    </svg>
+                </a>
+
+            </div>
+        </div>
+    </footer>
+
+    <!-- MOBILE INFO SHEET -->
+    <div id="mobileSheet"
+        class="fixed bottom-0 left-0 w-full translate-y-full transition-transform duration-300
+        bg-panel-dark border-t border-white/10 p-5 z-50 lg:hidden">
+
+        <h2 id="mTitle" class="text-lg font-bold text-white mb-2">
+        Select Achievement
+        </h2>
+
+        <p id="mYear" class="text-xs text-slate-400 mb-4"></p>
+
+        <div class="space-y-2 text-sm">
+
+        <p><span class="text-slate-400">Result:</span>
+            <span id="mResult" class="text-white"></span></p>
+
+        <p><span class="text-slate-400">Organizer:</span>
+            <span id="mOrganizer" class="text-white"></span></p>
+
+        <p><span class="text-slate-400">Category:</span>
+            <span id="mCategory" class="text-white"></span></p>
+
+        <p><span class="text-slate-400">Mode:</span>
+            <span id="mMode" class="text-white"></span></p>
+
+        </div>
+    </div>
+
+
+<script>
+        const nodes = document.querySelectorAll(".achievement-node");
+
+        nodes.forEach(node => {
+        node.addEventListener("click", () => {
+
+            // Update Right Panel
+            document.getElementById("panelTitle").textContent =
+            node.dataset.title;
+
+            document.getElementById("panelYear").textContent =
+            "Year: " + node.dataset.year;
+
+            document.getElementById("panelResult").textContent =
+            "Result: " + node.dataset.result;
+
+            document.getElementById("panelOrganizer").textContent =
+            node.dataset.organizer;
+
+            document.getElementById("panelCategory").textContent =
+            node.dataset.category;
+
+            document.getElementById("panelMode").textContent =
+            node.dataset.mode;
+
+
+            // ⭐ MOBILE SHEET UPDATE
+            const sheet = document.getElementById("mobileSheet");
+
+            document.getElementById("mTitle").textContent = node.dataset.title;
+            document.getElementById("mYear").textContent = "Year: " + node.dataset.year;
+            document.getElementById("mResult").textContent = node.dataset.result;
+            document.getElementById("mOrganizer").textContent = node.dataset.organizer;
+            document.getElementById("mCategory").textContent = node.dataset.category;
+            document.getElementById("mMode").textContent = node.dataset.mode;
+
+            // slide up only on mobile
+            if(window.innerWidth < 1024){
+            sheet.style.transform = "translateY(0)";
+            }
+
+        });
+        });
+
+
+        document.addEventListener("click", (e)=>{
+        const sheet = document.getElementById("mobileSheet");
+
+        if(window.innerWidth < 1024 && !e.target.closest(".achievement-node")){
+        sheet.style.transform = "translateY(100%)";
+        }
+        });
+        
+
+        function drawLines() {
+
+        const svg = document.getElementById("constellationLines");
+        svg.innerHTML = "";
+
+        const nodes = [...document.querySelectorAll(".achievement-node")];
+
+        const svgRect = svg.getBoundingClientRect();
+
+        // get center position of each node
+        const points = nodes.map(el => {
+            const r = el.getBoundingClientRect();
+            return {
+            el,
+            x: r.left + r.width/2,
+            y: r.top + r.height/2
+            };
+        });
+
+        // ⭐ CONNECT NEARBY STARS
+        const MAX_DISTANCE = 260;   // adjust for density
+        const MAX_LINKS_PER_NODE = 3;
+
+        points.forEach((a, i) => {
+
+            // compute distances
+            const sorted = points
+            .map((b,j)=>({
+                index:j,
+                dist:Math.hypot(a.x-b.x,a.y-b.y)
+            }))
+            .filter(o=>o.index!==i)
+            .sort((p,q)=>p.dist-q.dist)
+            .slice(0,MAX_LINKS_PER_NODE);
+
+            sorted.forEach(o=>{
+
+            const b = points[o.index];
+            if(o.dist > MAX_DISTANCE) return;
+
+            const line = document.createElementNS(
+                "http://www.w3.org/2000/svg","line"
+            );
+
+            line.setAttribute("x1", a.x - svgRect.left);
+            line.setAttribute("y1", a.y - svgRect.top);
+            line.setAttribute("x2", b.x - svgRect.left);
+            line.setAttribute("y2", b.y - svgRect.top);
+
+            line.setAttribute("class","line-connection");
+
+            svg.appendChild(line);
+            });
+        });
+        }
+
+        window.addEventListener("load", drawLines);
+        window.addEventListener("resize", drawLines);
+
+
+
+        /* ===== Active Nav Indicator (Achievements Page) ===== */
+
+        const navLinks = document.querySelectorAll("#navLinks a");
+        const indicator = document.getElementById("navIndicator");
+
+        function activateCurrentNav() {
+
+            navLinks.forEach(link => {
+
+                const href = link.getAttribute("href");
+
+                if (href === "achievments.html") {
+
+                    const linkRect = link.getBoundingClientRect();
+                    const parentRect = link.parentElement.getBoundingClientRect();
+
+                    indicator.style.width = linkRect.width + "px";
+                    indicator.style.left = (linkRect.left - parentRect.left) + "px";
+                }
+            });
+        }
+
+        window.addEventListener("load", activateCurrentNav);
+
+</script>    
+
+
+</body>
+</html>

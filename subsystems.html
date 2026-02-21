@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+
+    <title>RUGVED System Subsystems Layout</title>
+
+    <link rel="icon" type="image/png" href="RUGVED.png">
+
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700;900&amp;display=swap" rel="stylesheet"/>
+
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#3ce619",
+                        "header-accent": "#298FA3",
+                        "background-light": "#f6f8f6",
+                        "background-dark": "#121212",
+                    },
+                    fontFamily: {
+                        "display": ["Public Sans", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+
+    <style>
+        .blueprint-line {
+            background-color: #2a2a2a;
+            position: absolute;
+            z-index: 0;
+            display: none;
+        }
+
+        @media (min-width: 768px) {
+            .blueprint-line {
+                display: block;
+            }
+        }
+
+        .v-line {
+            width: 1px;
+        }
+
+        .h-line {
+            height: 1px;
+        }
+
+        .node-selected {
+            border: 2px solid #3ce619 !important;
+            box-shadow: 0 0 15px rgba(60, 230, 25, 0.25);
+        }
+
+        .subsystem-box {
+            min-width: 280px;
+            padding: 1.5rem 2.5rem;
+            background-color: #1e1e1e;
+            border: 1px solid #4a4a4a;
+            border-radius: 0.5rem;
+            text-align: center;
+            cursor: pointer;
+
+            transition: transform 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
+        }
+
+        .subsystem-box:hover {
+            transform: translateY(-6px);
+            border-color: rgba(60,230,25,0.6);
+            box-shadow: 0 0 18px rgba(60,230,25,0.25);
+        }   
+        
+        #navIndicator {
+            width: 0;
+            left: 0;
+        }
+
+        /* ===== Blueprint Progressive Reveal ===== */
+
+        .blueprint-reveal {
+            opacity: 0;
+            transform: translateY(25px);
+        }
+
+        .blueprint-reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+            transition: all 0.6s ease;
+        }
+
+        /* ===== Blueprint Focus Mode ===== */
+
+        /* When ANY subsystem is hovered → dim others */
+        .subsystem-box:hover ~ .subsystem-box,
+        .subsystem-box:hover,
+        .subsystem-box:has(~ .subsystem-box:hover) {
+            opacity: 1;
+        }
+
+        /* Default dim effect when hovering blueprint area */
+        main:has(.subsystem-box:hover) .subsystem-box {
+            opacity: 0.35;
+            transform: scale(0.96);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        /* Keep hovered one active */
+        .subsystem-box:hover {
+            opacity: 1 !important;
+            transform: translateY(-6px) scale(1.02);
+        }
+
+        /* ===== Blueprint Line Base ===== */
+
+        .blueprint-line {
+            stroke: rgba(60,230,25,0.35);
+            stroke-width: 2;
+            transition: stroke 0.35s ease, filter 0.35s ease, opacity 0.35s ease;
+        }
+
+        /* ===== Blueprint Line Glow On Node Hover ===== */
+
+        main:has(.subsystem-box:hover) .blueprint-line {
+            opacity: 0.25;
+        }
+
+        .subsystem-box:hover ~ svg .blueprint-line,
+        main:has(.subsystem-box:hover) .blueprint-line {
+            filter: drop-shadow(0 0 6px rgba(60,230,25,0.6));
+            stroke: rgba(60,230,25,0.85);
+        }
+
+        /* ===== Blueprint Image Background ===== */
+
+        .blueprint-bg {
+            background: url("./blueprint-bg2.png");
+        }   
+
+    </style>
+</head>
+
+<body class="bg-background-light dark:bg-background-dark font-display text-white antialiased overflow-x-hidden">
+
+    <!-- Main Wrapper -->
+    <div class="flex min-h-screen w-full flex-col">
+
+        <!-- Navigation -->
+    <nav class="sticky top-0 z-50 w-full border-b border-border-dark bg-background-dark/95 backdrop-blur-sm">
+        <div class="mx-auto flex max-w-[1200px] items-center justify-between px-6 py-4">
+
+            <div class="flex items-center gap-3">
+                <img
+                    src="RUGVED.png"
+                    alt="RUGVED Defence Robotics Logo"
+                    class="w-8 h-8 object-contain"
+                />
+                <h2 class="text-xl font-bold tracking-tighter uppercase">
+                    R.U.G.V.E.D.
+                </h2>
+            </div>
+
+            <!-- Mobile Hamburger -->
+            <button
+            id="menuBtn"
+            class="md:hidden text-white focus:outline-none"
+            aria-label="Open menu"
+            >
+            <span 
+                id="menuIcon"
+                class="material-symbols-outlined text-3xl">
+                menu
+            </span>
+            </button>
+
+            <div id="navLinks" class="relative hidden md:flex items-center gap-10">
+
+                <a href="index.html#home" class="text-xs font-semibold uppercase tracking-widest hover:text-header-accent transition-colors">
+                    Home
+                </a>
+                <a href="index.html#about" class="text-xs font-semibold uppercase tracking-widest hover:text-header-accent transition-colors">
+                    About
+                </a>
+                <a href="index.html#projects" class="text-xs font-semibold uppercase tracking-widest hover:text-header-accent transition-colors">
+                    Projects
+                </a>
+                <a href="index.html#sponsors" class="text-xs font-semibold uppercase tracking-widest hover:text-header-accent transition-colors">
+                    Sponsors
+                </a>
+                <a href="subsystems.html" class="text-xs font-semibold uppercase tracking-widest hover:text-header-accent transition-colors">
+                    Subsystems and Team
+                </a>
+                <a href="achievments.html" class="text-xs font-semibold uppercase tracking-widest hover:text-header-accent transition-colors">
+                    Achievments
+                </a>
+                <a href="index.html#contact" class="text-xs font-semibold uppercase tracking-widest hover:text-header-accent transition-colors">
+                    Contact Us
+                </a>
+
+                </button>
+                <div id="navIndicator" class="absolute bottom-[-6px] h-[2px] bg-header-accent transition-all duration-300"></div>
+            </div>
+
+        </div>
+    </nav>
+
+        <!-- Mobile Menu -->
+        <div
+        id="mobileMenu"
+        class="md:hidden fixed inset-0 bg-background-dark z-40 hidden"
+        >
+        <div class="flex flex-col p-6 gap-6">
+
+            <!-- Close button -->
+            <button
+                id="closeMenu"
+                    class="self-end text-white focus:outline-none"
+                    aria-label="Close menu"
+                >
+                    <span class="material-symbols-outlined text-4xl">
+                        close
+                    </span>
+            </button>
+
+            <!-- Links -->
+            <a href="index.html" class="text-lg font-bold uppercase tracking-widest">
+            Home
+            </a>
+            <a href="index.html#about" class="text-lg font-bold uppercase tracking-widest">
+            About
+            </a>
+            <a href="index.html#projects" class="text-lg font-bold uppercase tracking-widest">
+            Projects
+            </a>
+            <a href="index.html#sponsors" class="text-lg font-bold uppercase tracking-widest">
+            Sponsors
+            </a>
+            <a href="subsystems.html" class="text-lg font-bold uppercase tracking-widest">
+            Subsystems & Team
+            </a>
+            <a href="achievments.html" class="text-lg font-bold uppercase tracking-widest">
+            Achievements
+            </a>
+            <a href="index.html#contact" class="text-lg font-bold uppercase tracking-widest">
+            Contact Us
+            </a>
+
+        </div>
+        </div>
+
+        <div class="flex flex-1 overflow-hidden">
+
+            <!-- Left Side: Architecture Blueprint -->
+            <main class="blueprint-bg relative flex flex-1 flex-col items-center justify-center p-10 overflow-auto">
+
+                <!-- Architecture Header -->
+            <div class="absolute top-10 w-full">
+                <div class="mx-auto max-w-[1200px] px-6">
+                    <h2 class="text-2xl font-bold tracking-tight text-white uppercase">
+                        Our Subsystems
+                    </h2>
+                </div>
+            </div>
+                
+
+                <!-- Hierarchy Grid Container -->
+                <div class="relative flex flex-col items-center gap-8 md:gap-20 w-full max-w-4xl py-10 md:py-20">
+
+                    <!-- Level 1: THE BOARD -->
+                    <div class="relative z-10">
+                        <div class="subsystem-box shadow-lg border-white/40"
+                        data-node = "board">
+                            <h3 class="text-sm font-bold tracking-widest text-white uppercase">
+                                THE BOARD
+                            </h3>
+                        </div>
+                    </div>
+
+                    <!-- Level 2: Management & Research -->
+                    <div class="relative z-10 flex flex-col md:flex-row gap-6 md:gap-40 items-center">
+
+                        <!-- Management Node -->
+                        <div class="relative">
+                            <div class="blueprint-line v-line h-20 hidden md:block left-1/2 -top-20 left-[84%] -translate-x-1/2"></div>
+                            <div class="subsystem-box"
+                            data-node="management">
+                                <h3 class="text-sm font-bold tracking-widest text-white uppercase">
+                                    Management
+                                </h3>
+                            </div>
+                        </div>
+
+                        <!-- Research Node -->
+                        <div class="relative">
+                            <div class="blueprint-line v-line h-20 hidden md:block left-1/2 -top-20 left-[16%] -translate-x-1/2"></div>
+                            <div class="subsystem-box"
+                            data-node="research">
+                                <h3 class="text-sm font-bold tracking-widest text-white uppercase">
+                                    Research
+                                </h3>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Level 3: Technical Subsystems -->
+                    <div class="relative z-10 flex flex-col md:flex-row gap-6 items-center pt-0 md:pt-4">
+
+                        <!-- Electronics -->
+                        <div class="relative">
+                            <div class="blueprint-line v-line h-24 hidden md:block left-1/2 -top-24 left-[72%] -translate-x-1/2"></div>
+                            <div class="subsystem-box"
+                            data-node="electronics">
+                                <h3 class="text-sm font-bold tracking-widest text-white uppercase">
+                                    Electronics
+                                </h3>
+                            </div>
+                        </div>
+
+                        <!-- AI & Robotics -->
+                        <div class="relative">
+                            <div class="blueprint-line v-line h-[246px] hidden md:block left-1/2 -top-[246px] -translate-x-1/2"></div>
+                            <div class="subsystem-box"
+                            data-node="ai">
+                                <h3 class="text-sm font-bold tracking-widest text-white uppercase">
+                                    AI &amp; Robotics
+                                </h3>
+                            </div>
+                        </div>
+
+                        <!-- Mechanical -->
+                        <div class="relative">
+                            <div class="blueprint-line v-line h-24 hidden md:block left-1/2 -top-24 left-[28%] -translate-x-1/2"></div>
+                            <div class="subsystem-box"
+                            data-node="mechanical">
+                                <h3 class="text-sm font-bold tracking-widest text-white uppercase">
+                                    Mechanical
+                                </h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+            <!-- Right Panel -->
+
+            <div
+                id="panelOverlay"
+                class="fixed inset-0 bg-transparent hidden pointer -events-none"
+            ></div>
+
+            <aside 
+                id="rightPanel"
+                class="w-[400px] border-l border-[#2a2a2a] bg-[#1e1e1e] flex flex-col z-40 hidden">
+
+                <div class="p-8 flex flex-col h-full relative">
+
+                    <button
+                        id="closePanel"
+                        class="absolute top-4 right-4 text-[#9cc893] hover:text-white text-xl font-bold"
+                    >
+                        ×
+                    </button>
+
+
+                    <div class="mb-10">
+                        <div class="flex items-center gap-2 text-primary mb-4">
+                            <span class="material-symbols-outlined text-lg">memory</span>
+                        </div>
+
+                        <h2 id ="panelTitle"
+                            class="text-3xl font-black text-white uppercase leading-none mb-4">
+                                AI &amp; Robotics
+                        </h2>
+
+                        <p id = "panelDesc"
+                            class="text-sm leading-relaxed text-[#9cc893] font-medium">
+                        </p>
+                                <!-- FULL PANEL CONTENT (SHOWN FOR ALL NODES) -->
+                                <div class="space-y-8 mt-8">
+
+                                    <!-- Team Members -->
+                                    <div class="grid grid-cols-1">
+                                        <div class="border border-[#2a2a2a] p-4 rounded bg-[#121212]/50">
+                                            <p class="text-[10px] text-[#4a4a4a] uppercase mb-1">Number Of Members</p>
+                                            <p id ="panelPeople" class="text-xl font-bold text-white">14</p>
+                                        </div>
+                                    </div>
+
+                                    <!-- Team Photo -->
+                                    <div class="space-y-3">
+                                        <p class="text-[10px] font-bold text-[#4a4a4a] uppercase tracking-widest">
+                                            Formal Team Documentation
+                                        </p>
+                                        <div class="aspect-video w-full rounded-lg bg-[#121212] border border-[#2a2a2a] overflow-hidden grayscale contrast-125">
+                                            <img
+                                                id = "panelImage"
+                                                src="https://lh3.googleusercontent.com/aida-public/AB6AXuBwqFJrWTDfiNZQqxhG5O-6NhaRTDns3vu655HiRgST_Xb37Apb8ft3Tq8J3KMsgc17RvSUDXepyr_jbnC3Z2k6aSJTtvfK0rZxBaoKOn46XuQu_BGsflwp6R0BQzn8_pgVOmvQVxPcJ0_PnXm8DoHUN84x-jZIKCpX1e0ih0pePM33W59SgQJw77pCiWt0UyLQC834x4il8eVPQX-4fNBzNnMqA7cPWtrKg-eHi4edhG4WBB5KGF_4wYi7j8rDeg-pJgCMVgekU7I"
+                                                class="w-full h-full object-cover opacity-70"
+                                                alt="Subsystem Team"
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <!-- Technical Focus Areas -->
+                                    <div class="space-y-3">
+                                        <p class="text-[10px] font-bold text-[#4a4a4a] uppercase tracking-widest">
+                                            Technical Focus Areas
+                                        </p>
+                                        <ul id ="panelPoints" class="space-y-2">
+                                            <li class="flex items-center gap-3 text-xs text-white/80">
+                                                <span class="size-1 rounded-full bg-primary"></span> System Architecture & Integration
+                                            </li>
+                                            <li class="flex items-center gap-3 text-xs text-white/80">
+                                                <span class="size-1 rounded-full bg-primary"></span> Advanced Control & Automation
+                                            </li>
+                                            <li class="flex items-center gap-3 text-xs text-white/80">
+                                                <span class="size-1 rounded-full bg-primary"></span> Reliability & Mission Readiness
+                                            </li>
+                                        </ul>
+                                    </div>
+
+                                </div>
+                    </div>
+
+                    <div class="pt-8 border-t border-[#2a2a2a] mt-auto">
+                        <button 
+                            id="viewMembersBtn"
+                            class="w-full flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 text-background-dark py-4 rounded font-bold uppercase tracking-widest text-sm transition-colors">
+                                <span class="material-symbols-outlined text-base">group</span>
+                                View Subsystem Members
+                        </button>
+                    </div>
+
+                </div>
+            </aside>
+        </div>
+
+        <!-- Footer -->
+    <footer class="border-t border-border-dark py-10">
+        <div class="mx-auto max-w-[1200px] px-6 flex flex-col md:flex-row justify-between items-center gap-6">
+            <a href="index.html">
+                <div class="flex items-center gap-2 grayscale">
+                    <img
+                        src="logo.png"
+                        alt="RUGVED Defence Robotics Logo"
+                        class="w-10 h-10 object-contain"
+                    />
+
+                    <span class="text-sm font-bold uppercase tracking-tighter">
+                        R.U.G.V.E.D.
+                    </span>
+                </div>
+            </a>
+
+            <p class="text-[10px] font-mono text-slate-500 uppercase">
+                © 2026 R.U.G.V.E.D. Defence Robotics. Built for the mission.
+            </p>
+
+            <div class="flex gap-6">
+
+                <!-- Instagram -->
+                <a
+                    href="https://www.instagram.com/rugved_systems?igsh=MWo4ZHVyY2ZvZm4w"
+                    target="_blank"
+                    aria-label="Instagram"
+                    class="text-slate-500 hover:text-primary transition-colors"
+                >
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+                        fill="currentColor" class="w-5 h-5">
+                        <path d="M7 2C4.239 2 2 4.239 2 7v10c0 2.761 2.239 5 5 5h10c2.761 0 5-2.239 5-5V7c0-2.761-2.239-5-5-5H7zm10 2c1.654 0 3 1.346 3 3v10c0 1.654-1.346 3-3 3H7c-1.654 0-3-1.346-3-3V7c0-1.654 1.346-3 3-3h10zm-5 3a5 5 0 100 10 5 5 0 000-10zm0 2a3 3 0 110 6 3 3 0 010-6zm4.5-.9a1.1 1.1 0 11-2.2 0 1.1 1.1 0 012.2 0z"/>
+                    </svg>
+                </a>
+                
+                <!-- LinkedIn -->
+                <a
+                    href="https://www.linkedin.com/company/rugved-systems/"
+                    target="_blank"
+                    aria-label="LinkedIn"
+                    class="text-slate-500 hover:text-primary transition-colors"
+                >
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+                        fill="currentColor" class="w-5 h-5">
+                        <path d="M4.98 3.5a2.48 2.48 0 11-.01 4.96 2.48 2.48 0 01.01-4.96zM3 8.98h3.96V21H3V8.98zM9.5 8.98h3.8v1.64h.05c.53-1 1.82-2.05 3.75-2.05 4.01 0 4.75 2.64 4.75 6.08V21h-3.96v-5.39c0-1.29-.03-2.95-1.8-2.95-1.8 0-2.08 1.4-2.08 2.85V21H9.5V8.98z"/>
+                    </svg>
+                </a>
+
+            </div>
+        </div>
+    </footer>
+    </div>
+
+<script>
+
+    let activeSubsystem = null;
+
+  const panel = document.getElementById("rightPanel");
+  const overlay = document.getElementById("panelOverlay");
+  const closeBtn = document.getElementById("closePanel");
+
+  const title = document.getElementById("panelTitle");
+  const desc = document.getElementById("panelDesc");
+  const people = document.getElementById("panelPeople");
+  const image = document.getElementById("panelImage");
+  const points = document.getElementById("panelPoints");
+
+  const nodes = document.querySelectorAll("[data-node]");
+
+  const data = {
+  board: {
+    title: "THE BOARD",
+    desc: "Strategic leadership body overseeing vision, governance, and mission alignment.",
+    projects: "—",
+    people: "5",
+    image: "board.jpg",
+    points: [
+      "Strategic Decision Making",
+      "Policy & Governance",
+      "Mission Oversight"
+    ]
+  },
+
+  management: {
+    title: "MANAGEMENT",
+    desc: "Operational leadership responsible for coordination, execution, and performance.",
+    people: "8",
+    image: "management.jpg",
+    points: [
+      "Operations Planning",
+      "Logistics Coordination",
+      "Team Management"
+    ]
+  },
+
+  research: {
+    title: "RESEARCH",
+    desc: "Innovation unit focused on experimentation, testing, and future systems.",
+    people: "10",
+    image: "research.jpg",
+    points: [
+      "Advanced Prototyping",
+      "Algorithm Research",
+      "Simulation & Testing"
+    ]
+  },
+
+  electronics: {
+    title: "ELECTRONICS",
+    desc: "Subsystem handling embedded systems, sensors, and signal processing.",
+    people: "7",
+    image: "electronics.jpg",
+    points: [
+      "Sensor Integration",
+      "PCB Design",
+      "Power Management"
+    ]
+  },
+
+  ai: {
+    title: "AI & ROBOTICS",
+    desc: "Core intelligence layer enabling autonomy and perception.",
+    people: "14",
+    image: "ai.jpg",
+    points: [
+      "SLAM Navigation",
+      "Computer Vision",
+      "Swarm Intelligence"
+    ]
+  },
+
+  mechanical: {
+    title: "MECHANICAL",
+    desc: "Engineering unit responsible for structure, mobility, and durability.",
+    people: "6",
+    image: "mechanical.jpg",
+    points: [
+      "Chassis Design",
+      "Actuation Systems",
+      "Thermal Analysis"
+    ]
+  }
+};
+
+const subsystemPages = {
+    board: "board_team.html",
+    management: "management_team.html",
+    research: "research_team.html",
+    electronics: "electronics_team.html",
+    ai: "ai_team.html",
+    mechanical: "mechanical_team.html"
+};
+
+
+
+  function closePanel() {
+    panel.classList.add("hidden");
+    overlay.classList.add("hidden");
+
+    // Remove selection highlight
+    nodes.forEach(n => n.classList.remove("node-selected"));
+  }
+
+  nodes.forEach(node => {
+  node.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const key = node.dataset.node;
+    const info = data[key];
+    activeSubsystem = key;
+
+    // Highlight selection
+    nodes.forEach(n => n.classList.remove("node-selected"));
+    node.classList.add("node-selected");
+
+    // Update main text
+    title.textContent = info.title;
+    desc.textContent = info.desc;
+
+    // Update stats
+    people.textContent = info.people;
+
+    // Update image
+    image.src = info.image;
+
+    // Update bullet points
+    points.innerHTML = "";
+    info.points.forEach(point => {
+      const li = document.createElement("li");
+      li.className = "flex items-center gap-3 text-xs text-white/80";
+      li.innerHTML = `<span class="size-1 rounded-full bg-primary"></span>${point}`;
+      points.appendChild(li);
+    });
+
+    // Show panel + overlay
+    panel.classList.remove("hidden");
+    overlay.classList.remove("hidden");
+  });
+});
+
+    document.addEventListener("click", (e) => {
+    if (panel.classList.contains("hidden")) return;
+
+    // If click is inside panel or on a node → ignore
+    if (
+        panel.contains(e.target) ||
+        e.target.closest("[data-node]")
+    ) {
+        return;
+    }
+
+    closePanel();
+    });
+
+  closeBtn.addEventListener("click", closePanel);
+
+    const menuBtn = document.getElementById("menuBtn");
+    const mobileIcon = document.getElementById("mobileIcon");
+    const mobileMenu = document.getElementById("mobileMenu");
+    const closeMenu = document.getElementById("closeMenu");
+
+    menuBtn.addEventListener("click", () => {
+        const isOpen = !mobileMenu.classList.contains("hidden");
+
+        if (isOpen) {
+            mobileMenu.classList.add("hidden");
+            menuIcon.textContent = "menu";
+        } else {
+            mobileMenu.classList.remove("hidden");
+            menuIcon.textContent = "close";
+        }
+    });
+
+    const viewMembersBtn = document.getElementById("viewMembersBtn");
+
+    viewMembersBtn.addEventListener("click", () => {
+        if (!activeSubsystem) return;
+
+        const page = subsystemPages[activeSubsystem];
+        if (page) {
+            window.location.href = page;
+        }
+    });
+
+
+    closeMenu.addEventListener("click", () => {
+        mobileMenu.classList.add("hidden");
+        menuIcon.textContent = "menu";
+    });
+
+
+
+    /* ===== Active Nav Indicator (Subsystems Page) ===== */
+
+    const navLinks = document.querySelectorAll("#navLinks a");
+    const indicator = document.getElementById("navIndicator");
+
+    /* Highlight CURRENT PAGE link (subsystems.html) */
+    function activateCurrentNav() {
+
+        navLinks.forEach(link => {
+
+            const href = link.getAttribute("href");
+
+            /* since this is subsystems page */
+            if (href === "subsystems.html") {
+
+                const linkRect = link.getBoundingClientRect();
+                const parentRect = link.parentElement.getBoundingClientRect();
+
+                indicator.style.width = linkRect.width + "px";
+                indicator.style.left = (linkRect.left - parentRect.left) + "px";
+            }
+        });
+    }
+
+    /* run after layout loads */
+    window.addEventListener("load", activateCurrentNav);
+
+
+
+    /* ===== Progressive Blueprint Activation ===== */
+
+    const blueprintNodes = document.querySelectorAll(".subsystem-box");
+
+    blueprintNodes.forEach((node, index) => {
+
+        // add reveal base class
+        node.classList.add("blueprint-reveal");
+
+        // stagger activation
+        setTimeout(() => {
+            node.classList.add("active");
+        }, index * 140); // delay between nodes
+    });
+
+
+</script>
+</body>
+</html>
